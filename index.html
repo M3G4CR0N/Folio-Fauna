@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio Fauna — Your companion, rendered timeless.</title>
+
+  <!-- Cormorant Garamond heeft een traditionele, stijlvolle look en is vrij te gebruiken via Google Fonts (Open Font License). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050906;
+      --bg-soft: #0a120d;
+      --card: rgba(10, 20, 14, 0.66);
+      --stroke: rgba(171, 255, 187, 0.22);
+      --text: #f5fff5;
+      --text-dim: #b8cab9;
+      --green-1: #69ef8e;
+      --green-2: #0e7f38;
+      --green-3: #c6ff91;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 6%, rgba(44, 138, 67, 0.35), transparent 34%),
+        radial-gradient(circle at 84% 18%, rgba(114, 255, 162, 0.16), transparent 30%),
+        linear-gradient(140deg, #040805, #0a130c 46%, #050a06);
+      min-height: 100vh;
+    }
+
+    .container { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
+
+    .hero {
+      margin: 1.2rem auto 2rem;
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      min-height: 68vh;
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .slides { position: absolute; inset: 0; }
+    .slide {
+      position: absolute; inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 0.8s ease, transform 2.4s ease;
+    }
+    .slide.active { opacity: 1; transform: scale(1); }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(3, 6, 4, 0.25), rgba(3, 9, 5, 0.9)),
+        radial-gradient(circle at 70% 30%, rgba(116, 255, 161, 0.2), transparent 40%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: clamp(2rem, 4vw, 4rem);
+      min-height: 68vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 760px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .45rem .9rem;
+      width: fit-content;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: linear-gradient(90deg, rgba(41, 76, 49, .4), rgba(127, 255, 162, .2));
+      backdrop-filter: blur(4px);
+      margin-bottom: 1rem;
+      font-size: .86rem;
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 600;
+      letter-spacing: .02em;
+      line-height: .95;
+      font-size: clamp(2.8rem, 9vw, 6rem);
+      margin: .4rem 0 1rem;
+      text-wrap: balance;
+    }
+
+    .highlight {
+      background: linear-gradient(90deg, var(--green-3), var(--green-1));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+    }
+
+    .lede { color: var(--text-dim); max-width: 56ch; line-height: 1.6; }
+
+    .creator {
+      margin: 2rem auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--stroke);
+      background: linear-gradient(145deg, rgba(12, 24, 16, .78), rgba(10, 20, 14, .55));
+      box-shadow: var(--shadow);
+      padding: clamp(1.2rem, 2.6vw, 2rem);
+    }
+
+    h2 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.8rem, 4.8vw, 3rem);
+      margin: 0 0 .5rem;
+    }
+
+    .muted { color: var(--text-dim); margin-top: 0; }
+
+    .upload-zone {
+      border: 1px dashed rgba(173, 255, 187, .45);
+      background: rgba(10, 20, 14, .45);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: .75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--stroke);
+      background: #08110c;
+      color: var(--text);
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .style-card {
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #09110c;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .style-card:hover,
+    .style-card.active { transform: translateY(-2px); border-color: rgba(173, 255, 187, .78); }
+
+    .style-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .style-card span { display: block; padding: .75rem .9rem 1rem; font-weight: 600; text-transform: capitalize; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: .75rem 1.2rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--green-1), var(--green-3));
+      color: #061008;
+    }
+
+    .btn-secondary {
+      background: rgba(98, 171, 113, 0.2);
+      color: var(--text);
+      border: 1px solid var(--stroke);
+    }
+
+    .result {
+      margin-top: 1rem;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--stroke);
+      background: rgba(7, 16, 10, .55);
+      padding: .85rem;
+      color: var(--text-dim);
+    }
+
+    .trustpilot {
+      margin: 1.7rem auto 2rem;
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.2rem;
+      background: rgba(8, 15, 10, .55);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .stars { letter-spacing: .12rem; font-size: 1.2rem; color: #8df1a7; }
+
+    footer {
+      margin: 2rem auto 1rem;
+      padding: 1rem;
+      border-top: 1px solid var(--stroke);
+      color: var(--text-dim);
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: .95rem;
+    }
+
+    footer a { color: inherit; text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 760px) {
+      .style-grid { grid-template-columns: 1fr; }
+      .trustpilot { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero" aria-label="Hero met carousel van huisdieren">
+      <div class="slides" id="slides">
+        <div class="slide active" style="background-image:url('https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1600&q=80');"></div>
+      </div>
+      <div class="hero-content">
+        <span class="brand">🌿 Folio Fauna Studio</span>
+        <h1>Your companion, <span class="highlight">rendered timeless.</span></h1>
+        <p class="lede">Upload een foto van je huisdier, laat het omzetten naar een kunststijl en bestel daarna unieke merchandise met je gepersonaliseerde ontwerp.</p>
+      </div>
+    </section>
+
+    <section class="creator">
+      <h2>Transformeer je huisdier naar kunst</h2>
+      <p class="muted">Architectuur staat klaar om later direct te koppelen aan een image model endpoint.</p>
+
+      <div class="upload-zone">
+        <label for="petUpload">Upload je huisdierfoto</label>
+        <input id="petUpload" type="file" accept="image/*" />
+      </div>
+
+      <strong>Kies een stijl</strong>
+      <div class="style-grid" id="styleGrid">
+        <button class="style-card active" data-style="victoriaans">
+          <img src="https://images.unsplash.com/photo-1461360228754-6e81c478b882?auto=format&fit=crop&w=1000&q=80" alt="Victoriaanse stijl" />
+          <span>victoriaans</span>
+        </button>
+        <button class="style-card" data-style="egyptisch">
+          <img src="https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1000&q=80" alt="Egyptische stijl" />
+          <span>egyptisch</span>
+        </button>
+        <button class="style-card" data-style="prehistorisch">
+          <img src="https://images.unsplash.com/photo-1682686578615-39549501dd08?auto=format&fit=crop&w=1000&q=80" alt="Prehistorische stijl" />
+          <span>prehistorisch</span>
+        </button>
+        <button class="style-card" data-style="futuristisch">
+          <img src="https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=1000&q=80" alt="Futuristische stijl" />
+          <span>futuristisch</span>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="generateBtn">Genereer kunstwerk</button>
+        <button class="btn-secondary" id="mockOrderBtn">Gebruik op merchandise</button>
+      </div>
+
+      <div class="result" id="resultPanel">Nog geen generatie gestart.</div>
+    </section>
+
+    <section class="trustpilot" aria-label="Trustpilot review">
+      <div>
+        <strong>Trustpilot</strong>
+        <p class="muted" style="margin:.35rem 0 0;">Gemiddelde beoordeling gebaseerd op klantreviews.</p>
+      </div>
+      <div>
+        <div class="stars" aria-label="4,5 van 5 sterren">★★★★☆</div>
+        <small>4,5 / 5</small>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="#">Terms</a>
+    <a href="#">About</a>
+    <a href="#">Support</a>
+    <a href="#">Policies</a>
+  </footer>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let currentSlide = 0;
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }, 3500);
+
+    const styleCards = [...document.querySelectorAll('.style-card')];
+    let selectedStyle = 'victoriaans';
+
+    styleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        styleCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectedStyle = card.dataset.style;
+      });
+    });
+
+    /**
+     * ARCHITECTUUR-SKELET VOOR CHATGPT IMAGE MODEL KOPPELING
+     *
+     * 1) Upload afbeelding naar je backend (multipart/form-data)
+     * 2) Backend bewaart tijdelijk bestand + maakt veilige prompt op basis van gekozen stijl
+     * 3) Backend roept ChatGPT image endpoint aan (bijv. OpenAI Images API)
+     * 4) Backend retourneert URL/base64 naar frontend
+     * 5) Frontend toont resultaat en biedt vervolgstappen voor merchandise checkout
+     */
+
+    async function generatePetArt({ file, style }) {
+      const formData = new FormData();
+      formData.append('pet_image', file);
+      formData.append('style', style);
+
+      // Voorbeeld endpoint dat jij straks inricht in je server (Node/Python/etc.)
+      const response = await fetch('/api/generate-pet-art', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Generatie mislukt. Controleer backend / modelverbinding.');
+      }
+
+      return response.json(); // { imageUrl: '...', promptUsed: '...' }
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+      const fileInput = document.getElementById('petUpload');
+      const resultPanel = document.getElementById('resultPanel');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        resultPanel.textContent = 'Upload eerst een foto van je huisdier.';
+        return;
+      }
+
+      resultPanel.textContent = 'Generatie gestart...';
+
+      try {
+        const data = await generatePetArt({ file, style: selectedStyle });
+        resultPanel.innerHTML = `Klaar! <a href="${data.imageUrl}" target="_blank" rel="noopener">Bekijk je afbeelding</a>`;
+      } catch (error) {
+        resultPanel.textContent = error.message;
+      }
+    });
+
+    document.getElementById('mockOrderBtn').addEventListener('click', () => {
+      document.getElementById('resultPanel').textContent = 'Volgende stap: verbind met je merchandise flow (shirts, posters, mokken, etc.).';
+    });
+  </script>
+</body>
+</html>
